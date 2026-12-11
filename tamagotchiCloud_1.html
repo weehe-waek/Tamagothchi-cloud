@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#FFF08A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Tamagotchi Cloud" />
+  <title>tamagotchi cloud</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Gowun Dodum (감성 한국어 폰트) & Silkscreen / Press Start 2P (레트로 영문 포인트) & Noto Serif KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Fredoka:wght@600;700&family=Gowun+Dodum&family=Pacifico&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            tamaYellow: '#FFF08A',
+            tamaYellowHover: '#FFE44D',
+            tamaYellowLight: '#FFF9CC',
+            tamaBlack: '#111111',
+            tamaBg: '#F4F3EE',
+          },
+          fontFamily: {
+            serifTitle: ['"Cormorant Garamond"', 'serif'],
+            pixel: ['"Press Start 2P"', 'cursive'],
+            sansKr: ['"Gowun Dodum"', 'sans-serif'],
+            someScript: ['"Pacifico"', 'cursive'],
+            paradisePop: ['"Fredoka"', 'sans-serif'],
+          },
+          boxShadow: {
+            retro: '3px 3px 0px #111111',
+            retroSm: '2px 2px 0px #111111',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Gowun Dodum', sans-serif;
+      background-color: #5A5A5A;
+      color: #111111;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 커스텀 스크롤바 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F4F3EE;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #111111;
+      border-radius: 9999px;
+    }
+
+    /* 레트로 버튼 클릭 효과 */
+    .retro-btn {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+    .retro-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px #111111;
+    }
+    .retro-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #111111;
+    }
+
+    /* 캐릭터 슬롯 호버 */
+    .char-slot {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .char-slot:hover {
+      transform: translateY(-2px);
+      box-shadow: 4px 4px 0px #111111;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center sm:py-6">
+
+  <!-- 메인 모바일 앱 컨테이너 -->
+  <div id="app" class="w-full max-w-[440px] min-h-screen sm:min-h-[820px] sm:max-h-[880px] bg-white sm:border-[3px] sm:border-tamaBlack sm:shadow-2xl flex flex-col overflow-hidden relative">
+
+    <!-- ==================== [화면 1: 홈 화면] ==================== -->
+    <section id="view-home" class="flex-1 flex flex-col justify-between p-8 sm:p-10 bg-white">
+      <!-- 상단 타이틀 (스케치 감성 그대로 두 줄 배치) -->
+      <header class="mt-4 sm:mt-6">
+        <h1 class="font-serifTitle text-6xl sm:text-[64px] leading-[0.95] tracking-tight text-tamaBlack font-semibold select-none">
+          Tamagotchi<br />
+          cloud
+        </h1>
+        <p class="text-sm text-neutral-600 mt-3 font-medium">Tamagotchi photo book</p>
+        <p class="text-xs text-neutral-400 mt-1">소중한 다마고치들의 성장과 일상을 기록하는 포토북</p>
+      </header>
+
+      <!-- 중앙 메뉴 버튼 3개 (스케치의 노란색 박스 스타일) -->
+      <nav class="flex flex-col items-center gap-7 my-auto py-8">
+        <button
+          onclick="navigateTo('characters')"
+          class="retro-btn w-56 sm:w-60 py-4 px-6 bg-tamaYellow hover:bg-tamaYellowHover text-lg font-bold tracking-wide flex items-center justify-center gap-2.5"
+        >
+          <span>다마고치 목록</span>
+        </button>
+
+        <button
+          onclick="navigateTo('items')"
+          class="retro-btn w-56 sm:w-60 py-4 px-6 bg-tamaYellow hover:bg-tamaYellowHover text-lg font-bold tracking-wide flex items-center justify-center gap-2.5"
+        >
+          <span>샵 물건</span>
+        </button>
+
+        <button
+          onclick="navigateTo('backgrounds')"
+          class="retro-btn w-56 sm:w-60 py-4 px-6 bg-tamaYellow hover:bg-tamaYellowHover text-lg font-bold tracking-wide flex items-center justify-center gap-2.5"
+        >
+          <span>배경</span>
+        </button>
+      </nav>
+
+      <!-- 하단 데이터 백업 / 복원 컨트롤 -->
+      <footer class="pt-4 border-t border-neutral-100 flex flex-col items-center gap-2">
+        <div class="flex items-center gap-2 text-xs text-neutral-500">
+          <button
+            onclick="exportAllData()"
+            class="px-3 py-1.5 rounded-lg border border-neutral-300 hover:border-tamaBlack hover:bg-tamaYellowLight text-neutral-700 transition flex items-center gap-1"
+            title="모든 캐릭터와 사진을 JSON 파일로 내보냅니다"
+          >
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>데이터 백업</span>
+          </button>
+          <button
+            onclick="document.getElementById('import-file-input').click()"
+            class="px-3 py-1.5 rounded-lg border border-neutral-300 hover:border-tamaBlack hover:bg-tamaYellowLight text-neutral-700 transition flex items-center gap-1"
+            title="백업한 JSON 파일을 불러옵니다"
+          >
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+            <span>데이터 복원</span>
+          </button>
+          <input type="file" id="import-file-input" accept=".json" class="hidden" onchange="importAllData(event)" />
+        </div>
+        <p id="storage-status" class="text-[11px] text-neutral-400">브라우저 로컬 클라우드 연결됨</p>
+      </footer>
+    </section>
+
+    <!-- ==================== [화면 2: 다마고치 목록] ==================== -->
+    <section id="view-characters" class="hidden flex-1 flex flex-col h-full overflow-hidden">
+      <!-- 상단 2등분 노란색 탭 바 (스케치 디자인 반영 + 홈 버튼) -->
+      <header class="bg-tamaYellow border-b-[3px] border-tamaBlack flex flex-col shrink-0">
+        <div class="flex items-center justify-between px-4 pt-3 pb-2">
+          <button
+            onclick="navigateTo('home')"
+            class="p-1.5 rounded-lg hover:bg-black/10 transition flex items-center gap-1 text-xs font-bold"
+            title="홈으로 돌아가기"
+          >
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>홈으로</span>
+          </button>
+          <span class="font-serifTitle text-lg font-bold tracking-tight">Tamagotchi cloud</span>
+          <button
+            onclick="addMoreSlots()"
+            class="p-1.5 rounded-lg hover:bg-black/10 transition flex items-center gap-1 text-xs font-bold"
+            title="네모 칸 3개 더 추가"
+          >
+            <i data-lucide="plus-square" class="w-4 h-4"></i>
+            <span>칸 추가</span>
+          </button>
+        </div>
+
+        <!-- 썸 / 파라다이스 두 개 버튼 (누르면 창 바뀜) -->
+        <div class="grid grid-cols-2 relative">
+          <button
+            id="tab-some"
+            onclick="switchVersionTab('some')"
+            class="py-3.5 text-center font-bold text-lg sm:text-xl border-r-2 border-white relative transition flex items-center justify-center gap-1.5"
+          >
+            <span class="font-someScript font-normal text-xl sm:text-2xl tracking-wide">Some</span>
+            <span id="count-some" class="text-xs px-1.5 py-0.5 rounded-full bg-white/80 border border-tamaBlack font-normal">0</span>
+          </button>
+          <button
+            id="tab-paradise"
+            onclick="switchVersionTab('paradise')"
+            class="py-3.5 text-center font-bold text-lg sm:text-xl relative transition flex items-center justify-center gap-1.5"
+          >
+            <span class="font-paradisePop font-bold text-xl sm:text-2xl tracking-wide">Paradise</span>
+            <span id="count-paradise" class="text-xs px-1.5 py-0.5 rounded-full bg-white/80 border border-tamaBlack font-normal">0</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 캐릭터 네모 칸 그리드 영역 -->
+      <div class="flex-1 overflow-y-auto p-6 sm:p-7 bg-white">
+        <p id="version-subtitle" class="text-xs text-neutral-500 mb-5">
+          네모 칸을 눌러 캐릭터를 등록하거나 앨범을 열어보세요
+        </p>
+
+        <!-- 스케치처럼 3열 정사각형 네모 박스들 -->
+        <div id="character-grid" class="grid grid-cols-3 gap-4 sm:gap-5 pb-6">
+          <!-- JS로 렌더링됨 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== [화면 3: 캐릭터 상세 앨범 (노는 모습 백업)] ==================== -->
+    <section id="view-detail" class="hidden flex-1 flex flex-col h-full overflow-hidden">
+      <!-- 상단 헤더 -->
+      <header class="bg-tamaYellow border-b-[3px] border-tamaBlack px-4 py-3.5 flex items-center justify-between shrink-0">
+        <button
+          onclick="navigateTo('characters')"
+          class="p-1.5 rounded-lg hover:bg-black/10 transition flex items-center gap-1 text-sm font-bold"
+        >
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+          <span>목록</span>
+        </button>
+        <div class="flex items-center gap-1.5">
+          <span id="detail-version-badge" class="text-[11px] px-2 py-0.5 bg-white border border-tamaBlack rounded-full font-bold">Some</span>
+          <h2 id="detail-header-name" class="font-bold text-base truncate max-w-[160px]">캐릭터 이름</h2>
+        </div>
+        <button
+          onclick="openEditCharacterModal()"
+          class="p-1.5 rounded-lg hover:bg-black/10 transition text-tamaBlack"
+          title="캐릭터 정보 수정/삭제"
+        >
+          <i data-lucide="settings" class="w-5 h-5"></i>
+        </button>
+      </header>
+
+      <!-- 캐릭터 프로필 카드 + 노는 모습 갤러리 -->
+      <div class="flex-1 overflow-y-auto p-5 bg-white">
+        <!-- 프로필 요약 영역 -->
+        <div class="flex items-center gap-4 p-4 bg-tamaYellowLight/50 border-2 border-tamaBlack rounded-2xl mb-5">
+          <div class="w-20 h-20 sm:w-24 sm:h-24 border-[3px] border-tamaBlack rounded-2xl overflow-hidden bg-white shrink-0 shadow-retroSm">
+            <img id="detail-avatar" src="" alt="캐릭터" class="w-full h-full object-cover" />
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-1.5 mb-1">
+              <span id="detail-slot-num" class="text-[11px] font-bold px-2 py-0.5 bg-tamaYellow border border-tamaBlack rounded-md">NO.01</span>
+            </div>
+            <h3 id="detail-name" class="text-xl font-bold truncate">마메치</h3>
+            <p id="detail-memo" class="text-xs text-neutral-600 mt-1 line-clamp-2">등록된 한마디가 없어요</p>
+          </div>
+        </div>
+
+        <!-- 노는 모습 사진 추가 버튼 -->
+        <div class="flex items-center justify-between mb-3">
+          <h4 class="font-bold text-base flex items-center gap-1.5">
+            <i data-lucide="camera" class="w-4 h-4"></i>
+            <span>성장 앨범</span>
+            <span id="detail-photo-count" class="text-xs text-neutral-500 font-normal">(총 0장)</span>
+          </h4>
+          <button
+            onclick="openAddMemoryModal()"
+            class="retro-btn px-3.5 py-2 bg-tamaYellow hover:bg-tamaYellowHover border-2 border-tamaBlack rounded-xl shadow-retroSm text-xs font-bold flex items-center gap-1"
+          >
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>사진 추가</span>
+          </button>
+        </div>
+
+        <!-- 5대 카테고리 탭 바: Talk / Play / Eat / Accessories / etc -->
+        <div class="grid grid-cols-5 gap-1 mb-4 p-1.5 bg-tamaYellowLight border-2 border-tamaBlack rounded-2xl">
+          <button
+            type="button"
+            id="cat-tab-Talk"
+            onclick="switchMemoryCategory('Talk')"
+            class="py-2 px-0.5 rounded-xl text-center transition flex flex-col items-center justify-center gap-0.5 border border-transparent"
+          >
+            <span class="text-[11px] font-bold tracking-tight">Talk</span>
+            <span id="cat-count-Talk" class="text-[10px] px-1.5 rounded-full bg-white/80 border border-tamaBlack/30">0</span>
+          </button>
+          <button
+            type="button"
+            id="cat-tab-Play"
+            onclick="switchMemoryCategory('Play')"
+            class="py-2 px-0.5 rounded-xl text-center transition flex flex-col items-center justify-center gap-0.5 border border-transparent"
+          >
+            <span class="text-[11px] font-bold tracking-tight">Play</span>
+            <span id="cat-count-Play" class="text-[10px] px-1.5 rounded-full bg-white/80 border border-tamaBlack/30">0</span>
+          </button>
+          <button
+            type="button"
+            id="cat-tab-Eat"
+            onclick="switchMemoryCategory('Eat')"
+            class="py-2 px-0.5 rounded-xl text-center transition flex flex-col items-center justify-center gap-0.5 border border-transparent"
+          >
+            <span class="text-[11px] font-bold tracking-tight">Eat</span>
+            <span id="cat-count-Eat" class="text-[10px] px-1.5 rounded-full bg-white/80 border border-tamaBlack/30">0</span>
+          </button>
+          <button
+            type="button"
+            id="cat-tab-Accessories"
+            onclick="switchMemoryCategory('Accessories')"
+            class="py-2 px-0.5 rounded-xl text-center transition flex flex-col items-center justify-center gap-0.5 border border-transparent"
+          >
+            <span class="text-[9px] font-bold tracking-tighter">Accessories</span>
+            <span id="cat-count-Accessories" class="text-[10px] px-1.5 rounded-full bg-white/80 border border-tamaBlack/30">0</span>
+          </button>
+          <button
+            type="button"
+            id="cat-tab-etc"
+            onclick="switchMemoryCategory('etc')"
+            class="py-2 px-0.5 rounded-xl text-center transition flex flex-col items-center justify-center gap-0.5 border border-transparent"
+          >
+            <span class="text-[11px] font-bold tracking-tight">etc</span>
+            <span id="cat-count-etc" class="text-[10px] px-1.5 rounded-full bg-white/80 border border-tamaBlack/30">0</span>
+          </button>
+        </div>
+
+        <!-- 노는 모습 사진 그리드 -->
+        <div id="memory-grid" class="grid grid-cols-2 gap-3 pb-8">
+          <!-- JS로 렌더링됨 -->
+        </div>
+
+        <!-- 빈 상태 안내 -->
+        <div id="memory-empty" class="hidden flex-col items-center justify-center py-12 px-4 border-2 border-dashed border-neutral-300 rounded-2xl text-center">
+          <i data-lucide="sparkles" class="w-8 h-8 text-neutral-400 mb-2"></i>
+          <p id="memory-empty-title" class="text-sm font-bold text-neutral-600">아직 등록된 Talk 사진이 없어요!</p>
+          <p id="memory-empty-desc" class="text-xs text-neutral-400 mt-1">우측 상단의 '사진 추가' 버튼을 눌러 추억을 기록해보세요.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== [화면 4: 샵 물건 / 배경 갤러리 뷰 (썸 / 파라다이스 탭 포함)] ==================== -->
+    <section id="view-collection" class="hidden flex-1 flex flex-col h-full overflow-hidden">
+      <!-- 상단 2등분 노란색 탭 바 (샵 물건 & 배경 공통 유지) -->
+      <header id="collection-header" class="bg-tamaYellow border-b-[3px] border-tamaBlack flex flex-col shrink-0">
+        <div class="flex items-center justify-between px-4 pt-3 pb-2.5">
+          <button
+            onclick="navigateTo('home')"
+            class="p-1.5 rounded-lg hover:bg-black/10 transition flex items-center gap-1 text-xs font-bold"
+          >
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>홈으로</span>
+          </button>
+          <h2 id="collection-title" class="font-bold text-base">샵 물건</h2>
+          <button
+            onclick="openAddCollectionModal()"
+            class="retro-btn px-2.5 py-1 bg-white hover:bg-tamaYellowLight border-2 border-tamaBlack rounded-lg shadow-retroSm text-xs font-bold flex items-center gap-1"
+          >
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>추가</span>
+          </button>
+        </div>
+
+        <!-- Some / Paradise 2등분 탭 (샵 물건 & 배경 모두 표시) -->
+        <div id="collection-version-tabs" class="grid grid-cols-2 relative border-t-2 border-tamaBlack/15">
+          <button
+            id="col-tab-some"
+            onclick="switchCollectionVersionTab('some')"
+            class="py-3 text-center font-bold text-base sm:text-lg border-r-2 border-white relative transition flex items-center justify-center gap-1.5"
+          >
+            <span class="font-someScript font-normal text-lg sm:text-xl tracking-wide">Some</span>
+            <span id="col-count-some" class="text-xs px-1.5 py-0.5 rounded-full bg-white/80 border border-tamaBlack font-normal">0</span>
+          </button>
+          <button
+            id="col-tab-paradise"
+            onclick="switchCollectionVersionTab('paradise')"
+            class="py-3 text-center font-bold text-base sm:text-lg relative transition flex items-center justify-center gap-1.5"
+          >
+            <span class="font-paradisePop font-bold text-lg sm:text-xl tracking-wide">Paradise</span>
+            <span id="col-count-paradise" class="text-xs px-1.5 py-0.5 rounded-full bg-white/80 border border-tamaBlack font-normal">0</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 안내 및 그리드 -->
+      <div class="flex-1 overflow-y-auto p-5 bg-white">
+        <!-- 샵 물건 전용 카테고리 선택 바 (Food / Snack / Toy / Accessories) -->
+        <div
+          id="shop-category-bar"
+          class="hidden grid-cols-4 gap-1.5 mb-4 p-1.5 bg-tamaYellowLight border-2 border-tamaBlack rounded-full"
+        >
+          <button
+            type="button"
+            id="shop-tab-Food"
+            onclick="switchShopCategory('Food')"
+            class="py-1.5 px-1 rounded-full text-center transition flex flex-col items-center justify-center gap-0.5 border border-transparent"
+          >
+            <span class="text-[11px] font-bold tracking-tight">Food</span>
+            <span id="shop-count-Food" class="text-[10px] px-1.5 rounded-full bg-white/90 border border-tamaBlack/25">0</span>
+          </button>
+          <button
+            type="button"
+            id="shop-tab-Snack"
+            onclick="switchShopCategory('Snack')"
+            class="py-1.5 px-1 rounded-full text-center transition flex flex-col items-center justify-center gap-0.5 border border-transparent"
+          >
+            <span class="text-[11px] font-bold tracking-tight">Snack</span>
+            <span id="shop-count-Snack" class="text-[10px] px-1.5 rounded-full bg-white/90 border border-tamaBlack/25">0</span>
+          </button>
+          <button
+            type="button"
+            id="shop-tab-Toy"
+            onclick="switchShopCategory('Toy')"
+            class="py-1.5 px-1 rounded-full text-center transition flex flex-col items-center justify-center gap-0.5 border border-transparent"
+          >
+            <span class="text-[11px] font-bold tracking-tight">Toy</span>
+            <span id="shop-count-Toy" class="text-[10px] px-1.5 rounded-full bg-white/90 border border-tamaBlack/25">0</span>
+          </button>
+          <button
+            type="button"
+            id="shop-tab-Accessories"
+            onclick="switchShopCategory('Accessories')"
+            class="py-1.5 px-1 rounded-full text-center transition flex flex-col items-center justify-center gap-0.5 border border-transparent"
+          >
+            <span class="text-[10px] font-bold tracking-tighter">Accessories</span>
+            <span id="shop-count-Accessories" class="text-[10px] px-1.5 rounded-full bg-white/90 border border-tamaBlack/25">0</span>
+          </button>
+        </div>
+
+        <p id="collection-desc" class="text-xs text-neutral-500 mb-4">
+          다마고치 샵에서 구매한 아이템이나 장난감 사진을 모아보세요.
+        </p>
+
+        <!-- 아이템/배경 그리드 (굵은 검정 테두리 정사각형 감성 통일) -->
+        <div id="collection-grid" class="grid grid-cols-3 gap-3.5 sm:gap-4 pb-8">
+          <!-- JS로 렌더링됨 -->
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ==================== [모달 1: 캐릭터 등록 / 수정 모달] ==================== -->
+  <div id="modal-character" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-[380px] border-[3px] border-tamaBlack rounded-2xl shadow-retro overflow-hidden">
+      <div class="bg-tamaYellow border-b-2 border-tamaBlack px-5 py-3.5 flex items-center justify-between">
+        <h3 id="modal-char-title" class="font-bold text-base">새 다마고치 등록</h3>
+        <button onclick="closeModal('modal-character')" class="p-1 rounded-lg hover:bg-black/10">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="form-character" onsubmit="saveCharacterSlot(event)" class="p-5 flex flex-col gap-4">
+        <!-- 대표 사진 업로드 -->
+        <div class="flex flex-col items-center">
+          <label
+            for="char-photo-input"
+            class="w-28 h-28 border-[3px] border-tamaBlack rounded-2xl bg-tamaYellowLight/50 hover:bg-tamaYellowLight cursor-pointer flex flex-col items-center justify-center overflow-hidden relative group shadow-retroSm"
+          >
+            <img id="char-photo-preview" src="" alt="미리보기" class="hidden w-full h-full object-cover" />
+            <div id="char-photo-placeholder" class="flex flex-col items-center text-neutral-600 p-2 text-center">
+              <i data-lucide="camera" class="w-6 h-6 mb-1"></i>
+              <span class="text-[11px] font-bold">대표 사진 선택</span>
+            </div>
+            <div class="hidden group-hover:flex absolute inset-0 bg-black/40 text-white text-xs items-center justify-center font-bold">
+              사진 변경
+            </div>
+          </label>
+          <input type="file" id="char-photo-input" accept="image/*" class="hidden" onchange="previewSingleImage(event, 'char-photo-preview', 'char-photo-placeholder')" />
+        </div>
+
+        <!-- 이름 입력 -->
+        <div>
+          <label class="block text-xs font-bold mb-1">다마고치 이름 *</label>
+          <input
+            type="text"
+            id="char-name-input"
+            required
+            placeholder="예: 마메치, 쿠치파치, 러블리치..."
+            class="w-full px-3.5 py-2.5 border-2 border-tamaBlack rounded-xl text-sm focus:outline-none focus:bg-tamaYellowLight/40"
+          />
+        </div>
+
+        <!-- 한마디 / 세대 메모 -->
+        <div>
+          <label class="block text-xs font-bold mb-1">간단 메모 (선택)</label>
+          <input
+            type="text"
+            id="char-memo-input"
+            placeholder="예: 3세대 / 좋아하는 음식: 오므라이스"
+            class="w-full px-3.5 py-2.5 border-2 border-tamaBlack rounded-xl text-sm focus:outline-none focus:bg-tamaYellowLight/40"
+          />
+        </div>
+
+        <!-- 버튼 영역 -->
+        <div class="flex items-center gap-2 pt-2">
+          <button
+            type="button"
+            id="btn-delete-character"
+            onclick="deleteCurrentCharacter()"
+            class="hidden px-3.5 py-2.5 border-2 border-red-600 text-red-600 hover:bg-red-50 rounded-xl text-xs font-bold"
+          >
+            삭제
+          </button>
+          <button
+            type="submit"
+            class="retro-btn flex-1 py-2.5 bg-tamaYellow hover:bg-tamaYellowHover border-2 border-tamaBlack rounded-xl shadow-retroSm text-sm font-bold"
+          >
+            저장하기
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== [모달 2: 노는 모습 사진 추가 모달 (카테고리 선택 + 다중 업로드)] ==================== -->
+  <div id="modal-memory" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-[380px] border-[3px] border-tamaBlack rounded-2xl shadow-retro overflow-hidden">
+      <div class="bg-tamaYellow border-b-2 border-tamaBlack px-5 py-3.5 flex items-center justify-between">
+        <h3 class="font-bold text-base">앨범 사진 추가</h3>
+        <button onclick="closeModal('modal-memory')" class="p-1 rounded-lg hover:bg-black/10">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="form-memory" onsubmit="saveMemories(event)" class="p-5 flex flex-col gap-3.5">
+        <!-- 카테고리 선택 -->
+        <div>
+          <label class="block text-xs font-bold mb-1.5">카테고리 선택 *</label>
+          <div class="grid grid-cols-5 gap-1" id="memory-category-selector">
+            <button type="button" data-cat="Talk" onclick="selectModalMemoryCategory('Talk')" class="cat-radio-btn py-2 border-2 border-tamaBlack rounded-xl text-[11px] font-bold transition">Talk</button>
+            <button type="button" data-cat="Play" onclick="selectModalMemoryCategory('Play')" class="cat-radio-btn py-2 border-2 border-tamaBlack rounded-xl text-[11px] font-bold transition">Play</button>
+            <button type="button" data-cat="Eat" onclick="selectModalMemoryCategory('Eat')" class="cat-radio-btn py-2 border-2 border-tamaBlack rounded-xl text-[11px] font-bold transition">Eat</button>
+            <button type="button" data-cat="Accessories" onclick="selectModalMemoryCategory('Accessories')" class="cat-radio-btn py-2 border-2 border-tamaBlack rounded-xl text-[9px] font-bold transition">Accessories</button>
+            <button type="button" data-cat="etc" onclick="selectModalMemoryCategory('etc')" class="cat-radio-btn py-2 border-2 border-tamaBlack rounded-xl text-[11px] font-bold transition">etc</button>
+          </div>
+        </div>
+
+        <div>
+          <label
+            for="memory-photos-input"
+            class="w-full py-5 px-4 border-2 border-dashed border-tamaBlack rounded-2xl bg-tamaYellowLight/40 hover:bg-tamaYellowLight cursor-pointer flex flex-col items-center justify-center text-center transition"
+          >
+            <i data-lucide="images" class="w-7 h-7 mb-1.5 text-tamaBlack"></i>
+            <span class="text-sm font-bold">사진 선택하기 (여러 장 가능)</span>
+            <span id="memory-selected-count" class="text-xs text-neutral-500 mt-1">선택된 파일 없음</span>
+          </label>
+          <input type="file" id="memory-photos-input" accept="image/*" multiple required class="hidden" onchange="handleMemoryFilesSelect(event)" />
+        </div>
+
+        <!-- 선택된 이미지 미리보기 스트립 -->
+        <div id="memory-preview-strip" class="hidden flex gap-2 overflow-x-auto py-1"></div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1">날짜</label>
+          <input
+            type="date"
+            id="memory-date-input"
+            class="w-full px-3.5 py-2 border-2 border-tamaBlack rounded-xl text-sm focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1">코멘트 (선택)</label>
+          <input
+            type="text"
+            id="memory-caption-input"
+            placeholder="예: 공원에서 수다 떠는 중! / 오므라이스 냠냠"
+            class="w-full px-3.5 py-2.5 border-2 border-tamaBlack rounded-xl text-sm focus:outline-none focus:bg-tamaYellowLight/40"
+          />
+        </div>
+
+        <button
+          type="submit"
+          class="retro-btn w-full py-2.5 bg-tamaYellow hover:bg-tamaYellowHover border-2 border-tamaBlack rounded-xl shadow-retroSm text-sm font-bold mt-1"
+        >
+          앨범에 백업하기
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== [모달 3: 샵 물건 / 배경 사진 추가 모달] ==================== -->
+  <div id="modal-collection" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-[380px] border-[3px] border-tamaBlack rounded-2xl shadow-retro overflow-hidden">
+      <div class="bg-tamaYellow border-b-2 border-tamaBlack px-5 py-3.5 flex items-center justify-between">
+        <h3 id="modal-col-title" class="font-bold text-base">사진 추가</h3>
+        <button onclick="closeModal('modal-collection')" class="p-1 rounded-lg hover:bg-black/10">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="form-collection" onsubmit="saveCollectionItems(event)" class="p-5 flex flex-col gap-4">
+        <!-- 샵 물건일 때 카테고리 선택 (Food / Snack / Toy / Accessories) -->
+        <div id="modal-shop-cat-wrap" class="hidden">
+          <label class="block text-xs font-bold mb-1.5">샵 물건 카테고리 *</label>
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" data-shopcat="Food" onclick="selectModalShopCategory('Food')" class="shop-radio-btn py-2 border-2 border-tamaBlack rounded-full text-xs font-bold transition">Food</button>
+            <button type="button" data-shopcat="Snack" onclick="selectModalShopCategory('Snack')" class="shop-radio-btn py-2 border-2 border-tamaBlack rounded-full text-xs font-bold transition">Snack</button>
+            <button type="button" data-shopcat="Toy" onclick="selectModalShopCategory('Toy')" class="shop-radio-btn py-2 border-2 border-tamaBlack rounded-full text-xs font-bold transition">Toy</button>
+            <button type="button" data-shopcat="Accessories" onclick="selectModalShopCategory('Accessories')" class="shop-radio-btn py-2 border-2 border-tamaBlack rounded-full text-[10px] font-bold transition">Accessories</button>
+          </div>
+        </div>
+
+        <div>
+          <label
+            for="col-photos-input"
+            class="w-full py-6 px-4 border-2 border-dashed border-tamaBlack rounded-2xl bg-tamaYellowLight/40 hover:bg-tamaYellowLight cursor-pointer flex flex-col items-center justify-center text-center transition"
+          >
+            <i data-lucide="upload-cloud" class="w-7 h-7 mb-1.5 text-tamaBlack"></i>
+            <span class="text-sm font-bold">사진 선택하기 (여러 장 가능)</span>
+            <span id="col-selected-count" class="text-xs text-neutral-500 mt-1">선택된 파일 없음</span>
+          </label>
+          <input type="file" id="col-photos-input" accept="image/*" multiple required class="hidden" onchange="handleColFilesSelect(event)" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1">이름 / 설명 (선택)</label>
+          <input
+            type="text"
+            id="col-name-input"
+            placeholder="예: 무지개 스케치북, 별빛 방 배경..."
+            class="w-full px-3.5 py-2.5 border-2 border-tamaBlack rounded-xl text-sm focus:outline-none focus:bg-tamaYellowLight/40"
+          />
+        </div>
+
+        <button
+          type="submit"
+          class="retro-btn w-full py-2.5 bg-tamaYellow hover:bg-tamaYellowHover border-2 border-tamaBlack rounded-xl shadow-retroSm text-sm font-bold mt-1"
+        >
+          저장하기
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== [모달 4: 사진 크게 보기 (라이트박스 + 카테고리 이동 지원)] ==================== -->
+  <div id="modal-lightbox" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4" onclick="closeModal('modal-lightbox')">
+    <div class="bg-white w-full max-w-[400px] border-[3px] border-tamaBlack rounded-2xl overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+      <div class="bg-tamaYellow border-b-2 border-tamaBlack px-4 py-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="lightbox-badge" class="hidden text-[11px] px-2 py-0.5 bg-white border border-tamaBlack rounded-full font-bold shrink-0">Talk</span>
+          <span id="lightbox-date" class="text-xs font-bold truncate">2026-12-11</span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            id="lightbox-delete-btn"
+            class="px-2.5 py-0.5 bg-white hover:bg-red-50 text-red-600 border border-tamaBlack rounded-full text-xs font-bold flex items-center gap-1 transition"
+          >
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <span>삭제</span>
+          </button>
+          <button type="button" onclick="closeModal('modal-lightbox')" class="p-1 rounded-lg hover:bg-black/10">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+      <div class="bg-neutral-100 flex items-center justify-center max-h-[55vh] overflow-hidden">
+        <img id="lightbox-img" src="" alt="크게 보기" class="w-full h-auto max-h-[55vh] object-contain" />
+      </div>
+      <div class="p-4 flex flex-col gap-3 bg-white">
+        <p id="lightbox-caption" class="text-sm font-medium text-tamaBlack break-words">메모 내용</p>
+
+        <!-- 캐릭터 앨범 사진일 때만 표시되는 카테고리 빠른 변경 바 -->
+        <div id="lightbox-category-bar" class="hidden pt-2.5 border-t border-neutral-200 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold text-neutral-500 shrink-0">폴더 이동:</span>
+          <div class="grid grid-cols-5 gap-1 flex-1" id="lightbox-cat-buttons">
+            <button type="button" data-cat="Talk" class="lb-cat-btn py-1 text-[10px] font-bold border border-tamaBlack rounded-lg">Talk</button>
+            <button type="button" data-cat="Play" class="lb-cat-btn py-1 text-[10px] font-bold border border-tamaBlack rounded-lg">Play</button>
+            <button type="button" data-cat="Eat" class="lb-cat-btn py-1 text-[10px] font-bold border border-tamaBlack rounded-lg">Eat</button>
+            <button type="button" data-cat="Accessories" class="lb-cat-btn py-1 text-[9px] font-bold border border-tamaBlack rounded-lg">Accessories</button>
+            <button type="button" data-cat="etc" class="lb-cat-btn py-1 text-[10px] font-bold border border-tamaBlack rounded-lg">etc</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== [모달 5: 커스텀 확인/알림 다이얼로그] ==================== -->
+  <div id="modal-dialog" class="hidden fixed inset-0 bg-black/60 z-[60] flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-[320px] border-[3px] border-tamaBlack rounded-2xl shadow-retro overflow-hidden p-5 text-center">
+      <h4 id="dialog-title" class="font-bold text-base mb-2">알림</h4>
+      <p id="dialog-message" class="text-xs text-neutral-600 mb-5 leading-relaxed">내용</p>
+      <div class="flex items-center justify-center gap-2">
+        <button
+          id="dialog-cancel-btn"
+          class="flex-1 py-2 border-2 border-tamaBlack rounded-xl text-xs font-bold hover:bg-neutral-100"
+        >
+          취소
+        </button>
+        <button
+          id="dialog-confirm-btn"
+          class="retro-btn flex-1 py-2 bg-tamaYellow hover:bg-tamaYellowHover border-2 border-tamaBlack rounded-xl shadow-retroSm text-xs font-bold"
+        >
+          확인
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] bg-tamaBlack text-tamaYellow px-4 py-2.5 rounded-full text-xs font-bold shadow-lg border border-tamaYellow flex items-center gap-2">
+    <i data-lucide="check-circle" class="w-4 h-4"></i>
+    <span id="toast-text">저장되었습니다!</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 전역 상태 & 상수 정의
+    // =========================================================================
+    const MEMORY_CATEGORIES = ['Talk', 'Play', 'Eat', 'Accessories', 'etc'];
+    const SHOP_CATEGORIES = ['Food', 'Snack', 'Toy', 'Accessories'];
+
+    const DEFAULT_TAMA_SVG =
+      'data:image/svg+xml;utf8,' +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+          <rect width="120" height="120" fill="#FFF9CC"/>
+          <ellipse cx="60" cy="66" rx="34" ry="38" fill="#FFF08A" stroke="#111111" stroke-width="4"/>
+          <circle cx="46" cy="58" r="5" fill="#111111"/>
+          <circle cx="74" cy="58" r="5" fill="#111111"/>
+          <path d="M52 72 Q60 79 68 72" fill="none" stroke="#111111" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="38" cy="67" r="4" fill="#FFB5C2" opacity="0.8"/>
+          <circle cx="82" cy="67" r="4" fill="#FFB5C2" opacity="0.8"/>
+        </svg>`
+      );
+
+    const state = {
+      currentView: 'home',
+      currentVersion: 'some',
+      collectionVersion: 'some',
+      currentCollectionType: 'items',
+      currentShopCategory: 'Food',
+      modalShopCategory: 'Food',
+      currentMemoryCategory: 'Talk',
+      modalMemoryCategory: 'Talk',
+      selectedCharacterId: null,
+      selectedSlotIndex: 0,
+      slotCounts: { some: 9, paradise: 9 },
+      characters: [],
+      memories: [],
+      collections: [],
+    };
+
+    // =========================================================================
+    // 2. IndexedDB 로컬 클라우드 스토리지 & 화면 전환
+    // =========================================================================
+    const DB_NAME = 'TamagotchiCloudDB';
+    const DB_VERSION = 1;
+    let dbInstance = null;
+
+    function initDB() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+        request.onupgradeneeded = (event) => {
+          const db = event.target.result;
+          if (!db.objectStoreNames.contains('characters')) {
+            db.createObjectStore('characters', { keyPath: 'id' });
+          }
+          if (!db.objectStoreNames.contains('memories')) {
+            db.createObjectStore('memories', { keyPath: 'id' });
+          }
+          if (!db.objectStoreNames.contains('collections')) {
+            db.createObjectStore('collections', { keyPath: 'id' });
+          }
+          if (!db.objectStoreNames.contains('meta')) {
+            db.createObjectStore('meta', { keyPath: 'key' });
+          }
+        };
+
+        request.onsuccess = (event) => {
+          dbInstance = event.target.result;
+          const statusEl = document.getElementById('storage-status');
+          if (statusEl) statusEl.textContent = '브라우저 로컬 클라우드 연결됨';
+          resolve(dbInstance);
+        };
+
+        request.onerror = (event) => {
+          const statusEl = document.getElementById('storage-status');
+          if (statusEl) statusEl.textContent = '로컬 저장소 연결 실패';
+          reject(event.target.error);
+        };
+      });
+    }
+
+    function dbGetAll(storeName) {
+      return new Promise((resolve, reject) => {
+        if (!dbInstance) return resolve([]);
+        const tx = dbInstance.transaction(storeName, 'readonly');
+        const store = tx.objectStore(storeName);
+        const req = store.getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbGet(storeName, key) {
+      return new Promise((resolve, reject) => {
+        if (!dbInstance) return resolve(null);
+        const tx = dbInstance.transaction(storeName, 'readonly');
+        const store = tx.objectStore(storeName);
+        const req = store.get(key);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbPut(storeName, value) {
+      return new Promise((resolve, reject) => {
+        if (!dbInstance) return resolve(value);
+        const tx = dbInstance.transaction(storeName, 'readwrite');
+        const store = tx.objectStore(storeName);
+        const req = store.put(value);
+        req.onsuccess = () => resolve(value);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbDelete(storeName, key) {
+      return new Promise((resolve, reject) => {
+        if (!dbInstance) return resolve();
+        const tx = dbInstance.transaction(storeName, 'readwrite');
+        const store = tx.objectStore(storeName);
+        const req = store.delete(key);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbClear(storeName) {
+      return new Promise((resolve, reject) => {
+        if (!dbInstance) return resolve();
+        const tx = dbInstance.transaction(storeName, 'readwrite');
+        const store = tx.objectStore(storeName);
+        const req = store.clear();
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function loadAllFromDB() {
+      try {
+        const [chars, mems, cols, slotMeta] = await Promise.all([
+          dbGetAll('characters'),
+          dbGetAll('memories'),
+          dbGetAll('collections'),
+          dbGet('meta', 'slotCounts'),
+        ]);
+        state.characters = chars;
+        state.memories = mems;
+        state.collections = cols;
+        if (slotMeta && slotMeta.value) {
+          state.slotCounts = {
+            some: slotMeta.value.some || 9,
+            paradise: slotMeta.value.paradise || 9,
+          };
+        }
+      } catch (err) {
+        console.error('데이터 불러오기 오류:', err);
+      }
+    }
+
+    function navigateTo(viewName) {
+      state.currentView = viewName;
+
+      ['view-home', 'view-characters', 'view-detail', 'view-collection'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+
+      if (viewName === 'home') {
+        document.getElementById('view-home').classList.remove('hidden');
+      } else if (viewName === 'characters') {
+        document.getElementById('view-characters').classList.remove('hidden');
+        renderCharacterGrid();
+      } else if (viewName === 'detail') {
+        document.getElementById('view-detail').classList.remove('hidden');
+        renderDetailView();
+      } else if (viewName === 'items') {
+        state.currentCollectionType = 'items';
+        document.getElementById('view-collection').classList.remove('hidden');
+        renderCollectionView();
+      } else if (viewName === 'backgrounds') {
+        state.currentCollectionType = 'backgrounds';
+        document.getElementById('view-collection').classList.remove('hidden');
+        renderCollectionView();
+      }
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 3. [화면 2] 다마고치 목록 (Some / Paradise 탭 + 네모 그리드)
+    // =========================================================================
+    function switchVersionTab(version) {
+      state.currentVersion = version;
+      renderCharacterGrid();
+    }
+
+    function applyVersionTabStyle(activeTab, inactiveTab) {
+      activeTab.classList.add('bg-white', 'text-tamaBlack', 'shadow-retroSm');
+      activeTab.classList.remove('bg-tamaYellowHover', 'underline', 'decoration-2', 'underline-offset-4', 'opacity-70', 'text-tamaBlack/75');
+
+      inactiveTab.classList.remove('bg-white', 'bg-tamaYellowHover', 'underline', 'decoration-2', 'underline-offset-4', 'shadow-retroSm');
+      inactiveTab.classList.add('opacity-75', 'text-tamaBlack/75', 'hover:bg-white/40');
+    }
+
+    function renderCharacterGrid() {
+      const someTab = document.getElementById('tab-some');
+      const paradiseTab = document.getElementById('tab-paradise');
+
+      if (state.currentVersion === 'some') {
+        applyVersionTabStyle(someTab, paradiseTab);
+      } else {
+        applyVersionTabStyle(paradiseTab, someTab);
+      }
+
+      const someChars = state.characters.filter((c) => c.version === 'some');
+      const paradiseChars = state.characters.filter((c) => c.version === 'paradise');
+      document.getElementById('count-some').textContent = someChars.length;
+      document.getElementById('count-paradise').textContent = paradiseChars.length;
+
+      const versionLabel = state.currentVersion === 'some' ? 'Some' : 'Paradise';
+      document.getElementById('version-subtitle').textContent =
+        `[${versionLabel}] 네모 칸을 눌러 캐릭터를 등록하거나 앨범을 열어보세요.`;
+
+      const grid = document.getElementById('character-grid');
+      grid.innerHTML = '';
+
+      const totalSlots = state.slotCounts[state.currentVersion] || 9;
+      const versionChars = state.characters.filter((c) => c.version === state.currentVersion);
+
+      for (let i = 0; i < totalSlots; i++) {
+        const char = versionChars.find((c) => c.slotIndex === i);
+        const slotEl = document.createElement('button');
+        slotEl.type = 'button';
+
+        if (char) {
+          const photoCount = state.memories.filter((m) => m.characterId === char.id).length;
+          slotEl.className =
+            'char-slot aspect-square border-[3px] border-tamaBlack bg-white relative overflow-hidden flex flex-col justify-between group';
+          slotEl.onclick = () => {
+            state.selectedCharacterId = char.id;
+            navigateTo('detail');
+          };
+
+          slotEl.innerHTML = `
+            <img src="${char.avatarDataUrl || DEFAULT_TAMA_SVG}" alt="${escapeHtml(char.name)}" class="w-full h-full object-cover" />
+            <div class="absolute inset-x-0 bottom-0 bg-white/95 border-t-2 border-tamaBlack py-1 px-1.5 text-center">
+              <p class="text-[11px] font-bold truncate text-tamaBlack">${escapeHtml(char.name)}</p>
+            </div>
+            ${
+              photoCount > 0
+                ? `<span class="absolute top-1.5 right-1.5 bg-tamaYellow border border-tamaBlack text-[10px] font-bold px-1.5 py-0.2 rounded-full shadow-xs z-10">${photoCount}</span>`
+                : ''
+            }
+          `;
+        } else {
+          slotEl.className =
+            'char-slot aspect-square border-[3px] border-tamaBlack bg-white hover:bg-tamaYellowLight/50 flex flex-col items-center justify-center gap-1 text-neutral-400 hover:text-tamaBlack transition';
+          slotEl.onclick = () => openNewCharacterModal(i);
+          slotEl.innerHTML = `
+            <i data-lucide="plus" class="w-7 h-7 stroke-[2.2]"></i>
+            <span class="text-[10px] font-bold opacity-0 group-hover:opacity-100">등록</span>
+          `;
+        }
+
+        grid.appendChild(slotEl);
+      }
+
+      lucide.createIcons();
+    }
+
+    async function addMoreSlots() {
+      state.slotCounts[state.currentVersion] = (state.slotCounts[state.currentVersion] || 9) + 3;
+      await dbPut('meta', { key: 'slotCounts', value: state.slotCounts });
+      renderCharacterGrid();
+      showToast('빈 칸 3개가 추가되었습니다!');
+    }
+
+    // =========================================================================
+    // 4. 캐릭터 등록 / 수정 / 삭제 모달 로직
+    // =========================================================================
+    let tempAvatarDataUrl = null;
+    let isEditingCharacter = false;
+
+    function openNewCharacterModal(slotIndex) {
+      isEditingCharacter = false;
+      state.selectedSlotIndex = slotIndex;
+      tempAvatarDataUrl = null;
+
+      document.getElementById('modal-char-title').textContent =
+        `${state.currentVersion === 'some' ? 'Some' : 'Paradise'} #${slotIndex + 1} 등록`;
+      document.getElementById('char-name-input').value = '';
+      document.getElementById('char-memo-input').value = '';
+      document.getElementById('char-photo-input').value = '';
+
+      const preview = document.getElementById('char-photo-preview');
+      const placeholder = document.getElementById('char-photo-placeholder');
+      preview.src = '';
+      preview.classList.add('hidden');
+      placeholder.classList.remove('hidden');
+
+      document.getElementById('btn-delete-character').classList.add('hidden');
+      openModal('modal-character');
+    }
+
+    function openEditCharacterModal() {
+      const char = state.characters.find((c) => c.id === state.selectedCharacterId);
+      if (!char) return;
+
+      isEditingCharacter = true;
+      state.selectedSlotIndex = char.slotIndex;
+      tempAvatarDataUrl = char.avatarDataUrl;
+
+      document.getElementById('modal-char-title').textContent = '캐릭터 정보 수정';
+      document.getElementById('char-name-input').value = char.name;
+      document.getElementById('char-memo-input').value = char.memo || '';
+      document.getElementById('char-photo-input').value = '';
+
+      const preview = document.getElementById('char-photo-preview');
+      const placeholder = document.getElementById('char-photo-placeholder');
+      if (char.avatarDataUrl) {
+        preview.src = char.avatarDataUrl;
+        preview.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+      } else {
+        preview.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+      }
+
+      document.getElementById('btn-delete-character').classList.remove('hidden');
+      openModal('modal-character');
+    }
+
+    async function saveCharacterSlot(event) {
+      event.preventDefault();
+      const name = document.getElementById('char-name-input').value.trim();
+      const memo = document.getElementById('char-memo-input').value.trim();
+      if (!name) return;
+
+      if (isEditingCharacter) {
+        const idx = state.characters.findIndex((c) => c.id === state.selectedCharacterId);
+        if (idx !== -1) {
+          const updated = {
+            ...state.characters[idx],
+            name,
+            memo,
+            avatarDataUrl: tempAvatarDataUrl || state.characters[idx].avatarDataUrl || DEFAULT_TAMA_SVG,
+          };
+          await dbPut('characters', updated);
+          state.characters[idx] = updated;
+          closeModal('modal-character');
+          renderDetailView();
+          showToast('캐릭터 정보가 수정되었습니다!');
+        }
+      } else {
+        const newChar = {
+          id: 'char_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          version: state.currentVersion,
+          slotIndex: state.selectedSlotIndex,
+          name,
+          memo,
+          avatarDataUrl: tempAvatarDataUrl || DEFAULT_TAMA_SVG,
+          createdAt: Date.now(),
+        };
+        await dbPut('characters', newChar);
+        state.characters.push(newChar);
+        closeModal('modal-character');
+        renderCharacterGrid();
+        showToast(`'${name}' 등록 완료!`);
+      }
+    }
+
+    function deleteCurrentCharacter() {
+      const char = state.characters.find((c) => c.id === state.selectedCharacterId);
+      if (!char) return;
+
+      showConfirmDialog(
+        '캐릭터 삭제',
+        `'${char.name}' 캐릭터와 등록된 사진들을 모두 삭제할까요?`,
+        async () => {
+          await dbDelete('characters', char.id);
+          const relatedMemories = state.memories.filter((m) => m.characterId === char.id);
+          for (const m of relatedMemories) {
+            await dbDelete('memories', m.id);
+          }
+          state.characters = state.characters.filter((c) => c.id !== char.id);
+          state.memories = state.memories.filter((m) => m.characterId !== char.id);
+
+          closeModal('modal-character');
+          navigateTo('characters');
+          showToast('캐릭터가 삭제되었습니다.');
+        }
+      );
+    }
+
+    // =========================================================================
+    // 5. 이미지 압축 및 파일 처리 유틸리티
+    // =========================================================================
+    function compressImageFile(file, maxSize = 800, quality = 0.8) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let width = img.width;
+            let height = img.height;
+
+            if (width > maxSize || height > maxSize) {
+              if (width > height) {
+                height = Math.round((height * maxSize) / width);
+                width = maxSize;
+              } else {
+                width = Math.round((width * maxSize) / height);
+                height = maxSize;
+              }
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function previewSingleImage(event, previewId, placeholderId) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const compressed = await compressImageFile(file, 500, 0.85);
+      tempAvatarDataUrl = compressed;
+
+      const preview = document.getElementById(previewId);
+      const placeholder = document.getElementById(placeholderId);
+      preview.src = compressed;
+      preview.classList.remove('hidden');
+      placeholder.classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 6. [화면 3] 캐릭터 상세 앨범 (Talk / Play / Eat / Accessories 카테고리)
+    // =========================================================================
+    function switchMemoryCategory(category) {
+      state.currentMemoryCategory = category;
+      renderDetailView();
+    }
+
+    function renderDetailView() {
+      const char = state.characters.find((c) => c.id === state.selectedCharacterId);
+      if (!char) {
+        navigateTo('characters');
+        return;
+      }
+
+      document.getElementById('detail-version-badge').textContent =
+        char.version === 'some' ? 'Some' : 'Paradise';
+      document.getElementById('detail-header-name').textContent = char.name;
+      document.getElementById('detail-avatar').src = char.avatarDataUrl || DEFAULT_TAMA_SVG;
+      document.getElementById('detail-slot-num').textContent = `NO.${String(char.slotIndex + 1).padStart(2, '0')}`;
+      document.getElementById('detail-name').textContent = char.name;
+      document.getElementById('detail-memo').textContent = char.memo || '등록된 한마디가 없어요.';
+
+      // 해당 캐릭터의 전체 사진 (기존에 category가 없던 데이터는 'Play'로 호환 처리)
+      const allCharMemories = state.memories
+        .filter((m) => m.characterId === char.id)
+        .map((m) => ({
+          ...m,
+          category: MEMORY_CATEGORIES.includes(m.category) ? m.category : 'Play',
+        }));
+
+      document.getElementById('detail-photo-count').textContent = `(총 ${allCharMemories.length}장)`;
+
+      // 4개 카테고리 탭 카운트 및 활성화 스타일 업데이트
+      MEMORY_CATEGORIES.forEach((cat) => {
+        const count = allCharMemories.filter((m) => m.category === cat).length;
+        const countEl = document.getElementById(`cat-count-${cat}`);
+        const tabEl = document.getElementById(`cat-tab-${cat}`);
+        if (countEl) countEl.textContent = count;
+
+        if (tabEl) {
+          if (state.currentMemoryCategory === cat) {
+            tabEl.classList.add('bg-tamaYellow', 'border-tamaBlack', 'shadow-retroSm');
+            tabEl.classList.remove('border-transparent', 'opacity-70');
+          } else {
+            tabEl.classList.remove('bg-tamaYellow', 'border-tamaBlack', 'shadow-retroSm');
+            tabEl.classList.add('border-transparent', 'opacity-70');
+          }
+        }
+      });
+
+      const filteredMemories = allCharMemories
+        .filter((m) => m.category === state.currentMemoryCategory)
+        .sort((a, b) => b.createdAt - a.createdAt);
+
+      const grid = document.getElementById('memory-grid');
+      const emptyEl = document.getElementById('memory-empty');
+      grid.innerHTML = '';
+
+      if (filteredMemories.length === 0) {
+        const emptyHints = {
+          Talk: '친구와 대화하거나 수다 떠는 모습을 기록해보세요.',
+          Play: '장난감을 가지고 놀거나 외출한 모습을 기록해보세요.',
+          Eat: '맛있는 간식이나 밥을 먹는 모습을 기록해보세요.',
+          Accessories: '예쁜 액세서리나 아이템을 착용한 모습을 기록해보세요.',
+          etc: '그 외 특별하거나 귀여운 순간들을 자유롭게 기록해보세요.',
+        };
+        document.getElementById('memory-empty-title').textContent = `아직 등록된 ${state.currentMemoryCategory} 사진이 없어요!`;
+        document.getElementById('memory-empty-desc').textContent = emptyHints[state.currentMemoryCategory];
+        emptyEl.classList.remove('hidden');
+        emptyEl.classList.add('flex');
+      } else {
+        emptyEl.classList.add('hidden');
+        emptyEl.classList.remove('flex');
+
+        const openMemoryLightbox = (mem) =>
+          openLightbox({
+            imgSrc: mem.imageDataUrl,
+            dateText: mem.date,
+            captionText: mem.caption || `${mem.category} 기록`,
+            badgeText: mem.category,
+            currentCategory: mem.category,
+            onCategoryChange: async (newCat) => {
+              const idx = state.memories.findIndex((item) => item.id === mem.id);
+              if (idx !== -1) {
+                state.memories[idx] = { ...state.memories[idx], category: newCat };
+                await dbPut('memories', state.memories[idx]);
+                closeModal('modal-lightbox');
+                renderDetailView();
+                showToast(`${newCat} 폴더로 이동되었어요!`);
+              }
+            },
+            onDelete: async () => {
+              await dbDelete('memories', mem.id);
+              state.memories = state.memories.filter((item) => item.id !== mem.id);
+              closeModal('modal-lightbox');
+              renderDetailView();
+              showToast('사진이 삭제되었습니다.');
+            },
+          });
+
+        filteredMemories.forEach((mem) => {
+          const card = document.createElement('div');
+          card.className =
+            'border-[3px] border-tamaBlack bg-white cursor-pointer group flex flex-col transition hover:-translate-y-0.5';
+          card.onclick = () => openMemoryLightbox(mem);
+
+          card.innerHTML = `
+            <div class="aspect-square overflow-hidden bg-neutral-100 border-b-2 border-tamaBlack relative">
+              <img src="${mem.imageDataUrl}" alt="${mem.category}" class="w-full h-full object-cover group-hover:scale-105 transition duration-200" />
+            </div>
+            <div class="p-2 bg-white">
+              <p class="text-[10px] text-neutral-500 font-bold">${escapeHtml(mem.date || '')}</p>
+              <p class="text-xs font-medium truncate text-tamaBlack mt-0.5">${escapeHtml(mem.caption || mem.category)}</p>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      lucide.createIcons();
+    }
+
+    function selectModalMemoryCategory(cat) {
+      state.modalMemoryCategory = cat;
+      document.querySelectorAll('.cat-radio-btn').forEach((btn) => {
+        if (btn.dataset.cat === cat) {
+          btn.classList.add('bg-tamaYellow', 'shadow-retroSm');
+          btn.classList.remove('bg-white', 'opacity-65');
+        } else {
+          btn.classList.remove('bg-tamaYellow', 'shadow-retroSm');
+          btn.classList.add('bg-white', 'opacity-65');
+        }
+      });
+    }
+
+    function openAddMemoryModal() {
+      selectModalMemoryCategory(state.currentMemoryCategory);
+      document.getElementById('memory-photos-input').value = '';
+      document.getElementById('memory-selected-count').textContent = '선택된 파일 없음';
+      document.getElementById('memory-preview-strip').innerHTML = '';
+      document.getElementById('memory-preview-strip').classList.add('hidden');
+      document.getElementById('memory-date-input').value = new Date().toISOString().split('T')[0];
+      document.getElementById('memory-caption-input').value = '';
+      openModal('modal-memory');
+    }
+
+    function handleMemoryFilesSelect(event) {
+      const files = Array.from(event.target.files || []);
+      const countEl = document.getElementById('memory-selected-count');
+      const strip = document.getElementById('memory-preview-strip');
+
+      if (files.length === 0) {
+        countEl.textContent = '선택된 파일 없음';
+        strip.classList.add('hidden');
+        return;
+      }
+
+      countEl.textContent = `${files.length}장의 사진이 선택됨`;
+      strip.innerHTML = '';
+      strip.classList.remove('hidden');
+
+      files.slice(0, 6).forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = document.createElement('img');
+          img.src = e.target.result;
+          img.className = 'w-14 h-14 object-cover rounded-lg border border-tamaBlack shrink-0';
+          strip.appendChild(img);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function saveMemories(event) {
+      event.preventDefault();
+      const fileInput = document.getElementById('memory-photos-input');
+      const files = Array.from(fileInput.files || []);
+      if (files.length === 0) return;
+
+      const selectedCat = state.modalMemoryCategory || 'Talk';
+      const date = document.getElementById('memory-date-input').value;
+      const caption = document.getElementById('memory-caption-input').value.trim();
+
+      for (let i = 0; i < files.length; i++) {
+        const compressed = await compressImageFile(files[i], 900, 0.82);
+        const newMem = {
+          id: 'mem_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 5),
+          characterId: state.selectedCharacterId,
+          category: selectedCat,
+          imageDataUrl: compressed,
+          date,
+          caption,
+          createdAt: Date.now() + i,
+        };
+        await dbPut('memories', newMem);
+        state.memories.push(newMem);
+      }
+
+      state.currentMemoryCategory = selectedCat;
+      closeModal('modal-memory');
+      renderDetailView();
+      showToast(`${selectedCat} 폴더에 ${files.length}장이 백업되었어요!`);
+    }
+
+    // =========================================================================
+    // 7. [화면 4] 샵 물건 & 배경 갤러리 (Some / Paradise 탭 분리 지원)
+    // =========================================================================
+    function switchCollectionVersionTab(version) {
+      state.collectionVersion = version;
+      renderCollectionView();
+    }
+
+    function switchShopCategory(category) {
+      state.currentShopCategory = category;
+      renderCollectionView();
+    }
+
+    function selectModalShopCategory(category) {
+      state.modalShopCategory = category;
+      document.querySelectorAll('.shop-radio-btn').forEach((btn) => {
+        if (btn.dataset.shopcat === category) {
+          btn.classList.add('bg-tamaYellow', 'shadow-retroSm');
+          btn.classList.remove('bg-white', 'opacity-65');
+        } else {
+          btn.classList.remove('bg-tamaYellow', 'shadow-retroSm');
+          btn.classList.add('bg-white', 'opacity-65');
+        }
+      });
+    }
+
+    function renderCollectionView() {
+      const isItems = state.currentCollectionType === 'items';
+      document.getElementById('collection-title').textContent = isItems ? '샵 물건' : '배경';
+
+      const versionTabsEl = document.getElementById('collection-version-tabs');
+      const shopCatBarEl = document.getElementById('shop-category-bar');
+
+      // 상단 Some / Paradise 탭은 샵 물건과 배경 모두에 유지
+      versionTabsEl.classList.remove('hidden');
+
+      const someTab = document.getElementById('col-tab-some');
+      const paradiseTab = document.getElementById('col-tab-paradise');
+
+      if (state.collectionVersion === 'some') {
+        applyVersionTabStyle(someTab, paradiseTab);
+      } else {
+        applyVersionTabStyle(paradiseTab, someTab);
+      }
+
+      // 기존에 version이 없던 데이터는 'some'으로 호환 처리
+      const typeItems = state.collections
+        .filter((c) => c.type === state.currentCollectionType)
+        .map((c) => ({
+          ...c,
+          version: c.version === 'paradise' ? 'paradise' : 'some',
+          shopCategory: SHOP_CATEGORIES.includes(c.shopCategory) ? c.shopCategory : 'Food',
+        }));
+
+      const someCount = typeItems.filter((c) => c.version === 'some').length;
+      const paradiseCount = typeItems.filter((c) => c.version === 'paradise').length;
+      document.getElementById('col-count-some').textContent = someCount;
+      document.getElementById('col-count-paradise').textContent = paradiseCount;
+
+      const versionItems = typeItems.filter((c) => c.version === state.collectionVersion);
+      const versionLabel = state.collectionVersion === 'some' ? 'Some' : 'Paradise';
+
+      let list = [];
+
+      if (isItems) {
+        // 샵 물건: Food / Snack / Toy / Accessories 카테고리 바 표시
+        shopCatBarEl.classList.remove('hidden');
+        shopCatBarEl.classList.add('grid');
+
+        SHOP_CATEGORIES.forEach((cat) => {
+          const count = versionItems.filter((c) => c.shopCategory === cat).length;
+          const countEl = document.getElementById(`shop-count-${cat}`);
+          const tabEl = document.getElementById(`shop-tab-${cat}`);
+          if (countEl) countEl.textContent = count;
+
+          if (tabEl) {
+            if (state.currentShopCategory === cat) {
+              tabEl.classList.add('bg-tamaYellow', 'border-tamaBlack', 'shadow-retroSm');
+              tabEl.classList.remove('border-transparent', 'opacity-70');
+            } else {
+              tabEl.classList.remove('bg-tamaYellow', 'border-tamaBlack', 'shadow-retroSm');
+              tabEl.classList.add('border-transparent', 'opacity-70');
+            }
+          }
+        });
+
+        document.getElementById('collection-desc').textContent =
+          `[${versionLabel} · ${state.currentShopCategory}] 네모 칸을 눌러 샵 물건 사진을 채워보세요!`;
+
+        list = versionItems
+          .filter((c) => c.shopCategory === state.currentShopCategory)
+          .sort((a, b) => b.createdAt - a.createdAt);
+      } else {
+        // 배경: Some / Paradise 탭 유지 + 캐릭터 창과 같은 정사각형 슬롯 그리드
+        shopCatBarEl.classList.add('hidden');
+        shopCatBarEl.classList.remove('grid');
+
+        document.getElementById('collection-desc').textContent =
+          `[${versionLabel}] 네모 칸을 눌러 다마고치 방 배경 화면 사진을 하나씩 채워보세요!`;
+
+        list = versionItems.sort((a, b) => b.createdAt - a.createdAt);
+      }
+
+      const grid = document.getElementById('collection-grid');
+      grid.innerHTML = '';
+
+      <!-- 채워진 사진 슬롯들 렌더링 -->
+      list.forEach((item) => {
+        const card = document.createElement('div');
+        card.className =
+          'char-slot aspect-square border-[3px] border-tamaBlack bg-white relative overflow-hidden flex flex-col justify-between group cursor-pointer';
+        const dateStr = new Date(item.createdAt).toLocaleDateString('ko-KR');
+        const badgeStr = isItems
+          ? `${versionLabel} · ${item.shopCategory}`
+          : `${versionLabel} · 배경`;
+
+        card.onclick = () =>
+          openLightbox({
+            imgSrc: item.imageDataUrl,
+            dateText: dateStr,
+            captionText: item.name || (isItems ? item.shopCategory : '배경'),
+            badgeText: badgeStr,
+            onDelete: async () => {
+              await dbDelete('collections', item.id);
+              state.collections = state.collections.filter((c) => c.id !== item.id);
+              closeModal('modal-lightbox');
+              renderCollectionView();
+              showToast('삭제되었습니다.');
+            },
+          });
+
+        card.innerHTML = `
+          <img src="${item.imageDataUrl}" alt="${escapeHtml(item.name || '')}" class="w-full h-full object-cover group-hover:scale-105 transition duration-200" />
+          ${
+            item.name
+              ? `<div class="absolute inset-x-0 bottom-0 bg-white/95 border-t-2 border-tamaBlack py-1 px-1.5 text-center">
+                   <p class="text-[10px] font-bold truncate">${escapeHtml(item.name)}</p>
+                 </div>`
+              : ''
+          }
+        `;
+        grid.appendChild(card);
+      });
+
+      // 빈 칸('+') 추가 슬롯 (최소 9칸 그리드 감성 유지 + 항상 1개 이상 추가 슬롯 제공)
+      const emptySlotsNeeded = Math.max(1, 9 - list.length);
+      for (let i = 0; i < emptySlotsNeeded; i++) {
+        const emptySlot = document.createElement('button');
+        emptySlot.type = 'button';
+        emptySlot.className =
+          'char-slot aspect-square border-[3px] border-tamaBlack bg-white hover:bg-tamaYellowLight/50 flex flex-col items-center justify-center gap-1 text-neutral-400 hover:text-tamaBlack transition';
+        emptySlot.onclick = () => openAddCollectionModal();
+        emptySlot.innerHTML = `
+          <i data-lucide="plus" class="w-7 h-7 stroke-[2.2]"></i>
+          <span class="text-[10px] font-bold opacity-0 group-hover:opacity-100">추가</span>
+        `;
+        grid.appendChild(emptySlot);
+      }
+
+      lucide.createIcons();
+    }
+
+    function openAddCollectionModal() {
+      const isItems = state.currentCollectionType === 'items';
+      const versionLabel = state.collectionVersion === 'some' ? 'Some' : 'Paradise';
+      const shopCatWrap = document.getElementById('modal-shop-cat-wrap');
+
+      if (isItems) {
+        shopCatWrap.classList.remove('hidden');
+        selectModalShopCategory(state.currentShopCategory);
+        document.getElementById('modal-col-title').textContent = `[${versionLabel}] 샵 물건 추가`;
+      } else {
+        shopCatWrap.classList.add('hidden');
+        document.getElementById('modal-col-title').textContent = `[${versionLabel}] 배경 사진 추가`;
+      }
+
+      document.getElementById('col-photos-input').value = '';
+      document.getElementById('col-selected-count').textContent = '선택된 파일 없음';
+      document.getElementById('col-name-input').value = '';
+      openModal('modal-collection');
+    }
+
+    function handleColFilesSelect(event) {
+      const files = Array.from(event.target.files || []);
+      document.getElementById('col-selected-count').textContent =
+        files.length > 0 ? `${files.length}장의 사진이 선택됨` : '선택된 파일 없음';
+    }
+
+    async function saveCollectionItems(event) {
+      event.preventDefault();
+      const fileInput = document.getElementById('col-photos-input');
+      const files = Array.from(fileInput.files || []);
+      if (files.length === 0) return;
+
+      const isItems = state.currentCollectionType === 'items';
+      const chosenShopCat = isItems ? (state.modalShopCategory || 'Food') : null;
+      const name = document.getElementById('col-name-input').value.trim();
+
+      for (let i = 0; i < files.length; i++) {
+        const compressed = await compressImageFile(files[i], 900, 0.82);
+        const newItem = {
+          id: 'col_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 5),
+          type: state.currentCollectionType,
+          version: state.collectionVersion,
+          shopCategory: chosenShopCat,
+          imageDataUrl: compressed,
+          name: name || (files.length > 1 ? `${files[i].name.replace(/\.[^/.]+$/, '')}` : ''),
+          createdAt: Date.now() + i,
+        };
+        await dbPut('collections', newItem);
+        state.collections.push(newItem);
+      }
+
+      if (isItems && chosenShopCat) {
+        state.currentShopCategory = chosenShopCat;
+      }
+
+      closeModal('modal-collection');
+      renderCollectionView();
+      showToast(`${files.length}장이 저장되었습니다!`);
+    }
+
+    // =========================================================================
+    // 8. 전체 데이터 JSON 백업 내보내기 / 복원 가져오기
+    // =========================================================================
+    function exportAllData() {
+      try {
+        const payload = {
+          app: 'tamagotchi-cloud',
+          exportedAt: new Date().toISOString(),
+          slotCounts: state.slotCounts,
+          characters: state.characters,
+          memories: state.memories,
+          collections: state.collections,
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        const dateTag = new Date().toISOString().slice(0, 10);
+        link.href = url;
+        link.download = `tamagotchi-cloud-backup-${dateTag}.json`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast('백업 JSON 파일이 다운로드되었습니다!');
+      } catch (err) {
+        console.error('백업 내보내기 오류:', err);
+        showAlertDialog('백업 실패', '데이터를 내보내는 중 오류가 발생했습니다.');
+      }
+    }
+
+    async function importAllData(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (!data || !Array.isArray(data.characters) || !Array.isArray(data.memories)) {
+          showAlertDialog('복원 불가', '올바른 tamagotchi cloud 백업 파일이 아닙니다.');
+          return;
+        }
+
+        showConfirmDialog(
+          '데이터 복원',
+          '현재 저장된 데이터를 덮어쓰고 백업 파일의 내용으로 복원할까요?',
+          async () => {
+            await dbClear('characters');
+            await dbClear('memories');
+            await dbClear('collections');
+
+            const cols = Array.isArray(data.collections) ? data.collections : [];
+            for (const c of data.characters) await dbPut('characters', c);
+            for (const m of data.memories) await dbPut('memories', m);
+            for (const item of cols) await dbPut('collections', item);
+
+            if (data.slotCounts) {
+              state.slotCounts = {
+                some: Number(data.slotCounts.some) || 9,
+                paradise: Number(data.slotCounts.paradise) || 9,
+              };
+              await dbPut('meta', { key: 'slotCounts', value: state.slotCounts });
+            }
+
+            await loadAllFromDB();
+            navigateTo(state.currentView);
+            showToast('데이터 복원이 완료되었습니다!');
+          }
+        );
+      } catch (err) {
+        console.error('데이터 복원 오류:', err);
+        showAlertDialog('복원 오류', 'JSON 파일을 읽는 중 문제가 발생했습니다.');
+      }
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function openLightbox({ imgSrc, dateText, captionText, badgeText, currentCategory, onCategoryChange, onDelete }) {
+      document.getElementById('lightbox-img').src = imgSrc;
+      document.getElementById('lightbox-date').textContent = dateText || '';
+      document.getElementById('lightbox-caption').textContent = captionText || '';
+
+      const badgeEl = document.getElementById('lightbox-badge');
+      if (badgeText) {
+        badgeEl.textContent = badgeText;
+        badgeEl.classList.remove('hidden');
+      } else {
+        badgeEl.classList.add('hidden');
+      }
+
+      // 캐릭터 앨범 사진일 경우 폴더(카테고리) 이동 바 활성화
+      const catBar = document.getElementById('lightbox-category-bar');
+      if (currentCategory && typeof onCategoryChange === 'function') {
+        catBar.classList.remove('hidden');
+        document.querySelectorAll('.lb-cat-btn').forEach((btn) => {
+          const cat = btn.dataset.cat;
+          if (cat === currentCategory) {
+            btn.classList.add('bg-tamaYellow');
+            btn.classList.remove('bg-white', 'opacity-65');
+          } else {
+            btn.classList.remove('bg-tamaYellow');
+            btn.classList.add('bg-white', 'opacity-65');
+          }
+          btn.onclick = () => {
+            if (cat !== currentCategory) onCategoryChange(cat);
+          };
+        });
+      } else {
+        catBar.classList.add('hidden');
+      }
+
+      const delBtn = document.getElementById('lightbox-delete-btn');
+      delBtn.onclick = () => {
+        showConfirmDialog('정말 삭제하겠습니까?', '삭제된 사진은 복구할 수 없습니다.', onDelete, 'Yes', 'No');
+      };
+
+      openModal('modal-lightbox');
+    }
+
+    function showAlertDialog(title, message) {
+      document.getElementById('dialog-title').textContent = title;
+      document.getElementById('dialog-message').textContent = message;
+      document.getElementById('dialog-cancel-btn').classList.add('hidden');
+      const confirmBtn = document.getElementById('dialog-confirm-btn');
+      confirmBtn.textContent = '확인';
+      confirmBtn.onclick = () => closeModal('modal-dialog');
+      openModal('modal-dialog');
+    }
+
+    function showConfirmDialog(title, message, onConfirm, confirmLabel = '확인', cancelLabel = '취소') {
+      document.getElementById('dialog-title').textContent = title;
+      document.getElementById('dialog-message').textContent = message;
+      const cancelBtn = document.getElementById('dialog-cancel-btn');
+      const confirmBtn = document.getElementById('dialog-confirm-btn');
+
+      cancelBtn.textContent = cancelLabel;
+      confirmBtn.textContent = confirmLabel;
+      cancelBtn.classList.remove('hidden');
+      cancelBtn.onclick = () => closeModal('modal-dialog');
+      confirmBtn.onclick = async () => {
+        closeModal('modal-dialog');
+        await onConfirm();
+      };
+      openModal('modal-dialog');
+    }
+
+    let toastTimer = null;
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = text;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2400);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // 앱 시작
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        await initDB();
+        await loadAllFromDB();
+      } catch (err) {
+        console.error('초기화 중 오류:', err);
+      }
+      navigateTo('home');
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
