@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#FFF08A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Tamagotchi Cloud" />
   <title>tamagotchi cloud</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -624,43 +628,33 @@
     </div>
   </div>
 
-  <!-- ==================== [모달 4: 사진 크게 보기 (라이트박스)] ==================== -->
-  <div id="modal-lightbox" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4" onclick="closeModal('modal-lightbox')">
-    <div class="bg-white w-full max-w-[400px] border-[3px] border-tamaBlack rounded-2xl overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
-      <div class="bg-tamaYellow border-b-2 border-tamaBlack px-4 py-2.5 flex items-center justify-between">
-        <span id="lightbox-date" class="text-xs font-bold">2026-12-11</span>
-        <button onclick="closeModal('modal-lightbox')" class="p-1 rounded-lg hover:bg-black/10">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-      <div class="bg-neutral-100 flex items-center justify-center max-h-[60vh] overflow-hidden">
-        <img id="lightbox-img" src="" alt="크게 보기" class="w-full h-auto max-h-[60vh] object-contain" />
   <!-- ==================== [모달 4: 사진 크게 보기 (라이트박스 + 카테고리 이동 지원)] ==================== -->
   <div id="modal-lightbox" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4" onclick="closeModal('modal-lightbox')">
     <div class="bg-white w-full max-w-[400px] border-[3px] border-tamaBlack rounded-2xl overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
-      <div class="bg-tamaYellow border-b-2 border-tamaBlack px-4 py-2.5 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span id="lightbox-badge" class="hidden text-[11px] px-2 py-0.5 bg-white border border-tamaBlack rounded-full font-bold">Talk</span>
-          <span id="lightbox-date" class="text-xs font-bold">2026-12-11</span>
+      <div class="bg-tamaYellow border-b-2 border-tamaBlack px-4 py-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="lightbox-badge" class="hidden text-[11px] px-2 py-0.5 bg-white border border-tamaBlack rounded-full font-bold shrink-0">Talk</span>
+          <span id="lightbox-date" class="text-xs font-bold truncate">2026-12-11</span>
         </div>
-        <button onclick="closeModal('modal-lightbox')" class="p-1 rounded-lg hover:bg-black/10">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            id="lightbox-delete-btn"
+            class="px-2.5 py-0.5 bg-white hover:bg-red-50 text-red-600 border border-tamaBlack rounded-full text-xs font-bold flex items-center gap-1 transition"
+          >
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <span>삭제</span>
+          </button>
+          <button type="button" onclick="closeModal('modal-lightbox')" class="p-1 rounded-lg hover:bg-black/10">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
       </div>
       <div class="bg-neutral-100 flex items-center justify-center max-h-[55vh] overflow-hidden">
         <img id="lightbox-img" src="" alt="크게 보기" class="w-full h-auto max-h-[55vh] object-contain" />
       </div>
       <div class="p-4 flex flex-col gap-3 bg-white">
-        <div class="flex items-center justify-between gap-3">
-          <p id="lightbox-caption" class="text-sm font-medium text-tamaBlack flex-1 break-words">메모 내용</p>
-          <button
-            id="lightbox-delete-btn"
-            class="px-3 py-1.5 border border-red-500 text-red-600 hover:bg-red-50 rounded-lg text-xs font-bold shrink-0 flex items-center gap-1"
-          >
-            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-            <span>삭제</span>
-          </button>
-        </div>
+        <p id="lightbox-caption" class="text-sm font-medium text-tamaBlack break-words">메모 내용</p>
 
         <!-- 캐릭터 앨범 사진일 때만 표시되는 카테고리 빠른 변경 바 -->
         <div id="lightbox-category-bar" class="hidden pt-2.5 border-t border-neutral-200 flex items-center justify-between gap-2">
@@ -899,20 +893,22 @@
       renderCharacterGrid();
     }
 
+    function applyVersionTabStyle(activeTab, inactiveTab) {
+      activeTab.classList.add('bg-white', 'text-tamaBlack', 'shadow-retroSm');
+      activeTab.classList.remove('bg-tamaYellowHover', 'underline', 'decoration-2', 'underline-offset-4', 'opacity-70', 'text-tamaBlack/75');
+
+      inactiveTab.classList.remove('bg-white', 'bg-tamaYellowHover', 'underline', 'decoration-2', 'underline-offset-4', 'shadow-retroSm');
+      inactiveTab.classList.add('opacity-75', 'text-tamaBlack/75', 'hover:bg-white/40');
+    }
+
     function renderCharacterGrid() {
       const someTab = document.getElementById('tab-some');
       const paradiseTab = document.getElementById('tab-paradise');
 
       if (state.currentVersion === 'some') {
-        someTab.classList.add('bg-tamaYellowHover', 'underline', 'decoration-2', 'underline-offset-4');
-        someTab.classList.remove('opacity-70');
-        paradiseTab.classList.remove('bg-tamaYellowHover', 'underline', 'decoration-2', 'underline-offset-4');
-        paradiseTab.classList.add('opacity-70');
+        applyVersionTabStyle(someTab, paradiseTab);
       } else {
-        paradiseTab.classList.add('bg-tamaYellowHover', 'underline', 'decoration-2', 'underline-offset-4');
-        paradiseTab.classList.remove('opacity-70');
-        someTab.classList.remove('bg-tamaYellowHover', 'underline', 'decoration-2', 'underline-offset-4');
-        someTab.classList.add('opacity-70');
+        applyVersionTabStyle(paradiseTab, someTab);
       }
 
       const someChars = state.characters.filter((c) => c.version === 'some');
@@ -1390,15 +1386,9 @@
       const paradiseTab = document.getElementById('col-tab-paradise');
 
       if (state.collectionVersion === 'some') {
-        someTab.classList.add('bg-tamaYellowHover', 'underline', 'decoration-2', 'underline-offset-4');
-        someTab.classList.remove('opacity-70');
-        paradiseTab.classList.remove('bg-tamaYellowHover', 'underline', 'decoration-2', 'underline-offset-4');
-        paradiseTab.classList.add('opacity-70');
+        applyVersionTabStyle(someTab, paradiseTab);
       } else {
-        paradiseTab.classList.add('bg-tamaYellowHover', 'underline', 'decoration-2', 'underline-offset-4');
-        paradiseTab.classList.remove('opacity-70');
-        someTab.classList.remove('bg-tamaYellowHover', 'underline', 'decoration-2', 'underline-offset-4');
-        someTab.classList.add('opacity-70');
+        applyVersionTabStyle(paradiseTab, someTab);
       }
 
       // 기존에 version이 없던 데이터는 'some'으로 호환 처리
@@ -1698,7 +1688,7 @@
 
       const delBtn = document.getElementById('lightbox-delete-btn');
       delBtn.onclick = () => {
-        showConfirmDialog('사진 삭제', '이 사진을 삭제하시겠습니까?', onDelete);
+        showConfirmDialog('정말 삭제하겠습니까?', '삭제된 사진은 복구할 수 없습니다.', onDelete, 'Yes', 'No');
       };
 
       openModal('modal-lightbox');
@@ -1709,16 +1699,19 @@
       document.getElementById('dialog-message').textContent = message;
       document.getElementById('dialog-cancel-btn').classList.add('hidden');
       const confirmBtn = document.getElementById('dialog-confirm-btn');
+      confirmBtn.textContent = '확인';
       confirmBtn.onclick = () => closeModal('modal-dialog');
       openModal('modal-dialog');
     }
 
-    function showConfirmDialog(title, message, onConfirm) {
+    function showConfirmDialog(title, message, onConfirm, confirmLabel = '확인', cancelLabel = '취소') {
       document.getElementById('dialog-title').textContent = title;
       document.getElementById('dialog-message').textContent = message;
       const cancelBtn = document.getElementById('dialog-cancel-btn');
       const confirmBtn = document.getElementById('dialog-confirm-btn');
 
+      cancelBtn.textContent = cancelLabel;
+      confirmBtn.textContent = confirmLabel;
       cancelBtn.classList.remove('hidden');
       cancelBtn.onclick = () => closeModal('modal-dialog');
       confirmBtn.onclick = async () => {
